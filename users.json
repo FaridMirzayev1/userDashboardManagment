@@ -34,6 +34,13 @@
       "role": "User",
       "status": "Active",
       "id": 5
+    },
+    {
+      "name": "ferid",
+      "email": "ferid@gmail.com",
+      "role": "Manager",
+      "status": "Active",
+      "id": 6
     }
   ]
 }
