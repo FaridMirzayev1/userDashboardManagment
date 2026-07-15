@@ -1,0 +1,39 @@
+{
+  "users": [
+    {
+      "name": "ferid",
+      "email": "ferid@gmail.com",
+      "role": "User",
+      "status": "Active",
+      "id": 1
+    },
+    {
+      "name": "alice ",
+      "email": "alice@gmail.com",
+      "role": "User",
+      "status": "Active",
+      "id": 2
+    },
+    {
+      "name": "alice ",
+      "email": "alice@gmail.com",
+      "role": "User",
+      "status": "Active",
+      "id": 3
+    },
+    {
+      "name": "fe",
+      "email": "feridmrzyv2005@gmail.com",
+      "role": "User",
+      "status": "Inactive",
+      "id": 4
+    },
+    {
+      "name": "fdf",
+      "email": "f@f",
+      "role": "User",
+      "status": "Active",
+      "id": 5
+    }
+  ]
+}
