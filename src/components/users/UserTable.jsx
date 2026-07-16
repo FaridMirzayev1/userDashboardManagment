@@ -4,7 +4,7 @@ import React, {
   forwardRef,
   useImperativeHandle,
 } from "react";
-import { getUsers, deleteUsersBulk } from "../../api/userApi";
+import { getUsers, deleteUsersBulk, updateUser } from "../../api/userApi";
 import PropTypes from "prop-types";
 import { alpha, styled } from "@mui/material/styles";
 import Table from "@mui/material/Table";
@@ -20,11 +20,18 @@ import Typography from "@mui/material/Typography";
 import Paper from "@mui/material/Paper";
 import Checkbox from "@mui/material/Checkbox";
 import IconButton from "@mui/material/IconButton";
+import EditOutlinedIcon from "@mui/icons-material/EditOutlined";
 import Tooltip from "@mui/material/Tooltip";
 import FormControlLabel from "@mui/material/FormControlLabel";
 import Switch from "@mui/material/Switch";
 import DeleteIcon from "@mui/icons-material/Delete";
 import FilterListIcon from "@mui/icons-material/FilterList";
+import UserFormDialog from "./UserFormDialog";
+import Dialog from "@mui/material/Dialog";
+import DialogTitle from "@mui/material/DialogTitle";
+import DialogContent from "@mui/material/DialogContent";
+import DialogActions from "@mui/material/DialogActions";
+import Button from "@mui/material/Button";
 
 const RootDiv = styled("div")(({ theme }) => ({
   width: "100%",
@@ -119,6 +126,18 @@ const headCells = [
     disablePadding: false,
     label: "Status",
   },
+  {
+    id: "edit",
+    numeric: false,
+    disablePadding: false,
+    label: "edit",
+  },
+  {
+    id: "delete",
+    numeric: false,
+    disablePadding: false,
+    label: "delete",
+  },
 ];
 
 function EnhancedTableHead(props) {
@@ -179,8 +198,7 @@ EnhancedTableHead.propTypes = {
 };
 
 const EnhancedTableToolbar = (props) => {
-  const { numSelected } = props;
-
+  const { numSelected, onDelete } = props;
   return (
     <Toolbar
       sx={{
@@ -201,6 +219,15 @@ const EnhancedTableToolbar = (props) => {
           variant="subtitle1"
           component="div">
           {numSelected} selected
+          {numSelected >= 1 ? (
+            <Tooltip title="Delete selected">
+              <IconButton size="small" color="error" onClick={onDelete}>
+                <DeleteIcon fontSize="small" />
+              </IconButton>
+            </Tooltip>
+          ) : (
+            ""
+          )}
         </Typography>
       ) : (
         <Typography
@@ -217,16 +244,9 @@ const EnhancedTableToolbar = (props) => {
 
 EnhancedTableToolbar.propTypes = {
   numSelected: PropTypes.number.isRequired,
+  onDelete: PropTypes.func,
 };
-// export const UserContent = CreateContent();
-// export function UserProvider({ children }) {
-//   const [users, setUsers] = useState([]);
-//   return (
-//     <UserContext.Provider value={{ users, setUsers }}>
-//       {children}
-//     </UserContext.Provider>
-//   );
-// }
+
 const EnhancedTable = forwardRef(function EnhancedTable(
   { searchQuery = "", filterRole = "", filterStatus = "" },
   ref,
@@ -239,6 +259,13 @@ const EnhancedTable = forwardRef(function EnhancedTable(
   const [dense, setDense] = useState(false);
   const [rowsPerPage, setRowsPerPage] = useState(5);
   const [loading, setLoading] = useState(true);
+
+  const [editingRow, setEditingRow] = useState(null);
+  const [isEditOpen, setIsEditOpen] = useState(false);
+
+  // Sil-təsdiq dialoqu üçün state-lər
+  const [confirmOpen, setConfirmOpen] = useState(false);
+  const [rowToDelete, setRowToDelete] = useState(null);
 
   useEffect(() => {
     const loadUsers = async () => {
@@ -309,6 +336,88 @@ const EnhancedTable = forwardRef(function EnhancedTable(
 
   const isSelected = (id) => selected.indexOf(id) !== -1;
 
+  // Sil düyməsinə basanda MUI Dialog açılır (window.confirm əvəzinə)
+  const handleDeleteRow = (event, id) => {
+    event.preventDefault();
+    event.stopPropagation();
+    setRowToDelete(id);
+    setConfirmOpen(true);
+  };
+
+  // Dialoqda "Sil" düyməsinə basanda əsl silmə əməliyyatı işə düşür
+  const confirmDelete = async () => {
+    const id = rowToDelete;
+    setConfirmOpen(false);
+    if (!id) return;
+
+    console.log("Silinecek id:", id);
+    try {
+      setLoading(true);
+      setRows((prev) => {
+        const filtered = prev.filter((r) => r.id !== id);
+        return filtered;
+      });
+      setSelected((prev) => prev.filter((sid) => sid !== id));
+    } catch (e) {
+      console.error("Silinmə xətası:", e);
+    } finally {
+      setLoading(false);
+      setRowToDelete(null);
+    }
+  };
+
+  const handleDeleteSelected = async () => {
+    if (!selected || selected.length === 0) return;
+
+    const isConfirmed = window.confirm(
+      `${selected.length} istifadəçini silmək istədiyinizə əminsiniz?`,
+    );
+    if (!isConfirmed) return;
+
+    try {
+      setLoading(true);
+      await deleteUsersBulk(selected);
+      setRows((prev) => prev.filter((r) => !selected.includes(r.id)));
+      setSelected([]);
+    } catch (e) {
+      console.error("Bulk delete xətası:", e);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleEditRow = (event, id) => {
+    event.preventDefault();
+    event.stopPropagation();
+    const rowToEdit = rows.find((r) => r.id === id);
+    if (!rowToEdit) return;
+    setEditingRow(rowToEdit);
+    setIsEditOpen(true);
+  };
+
+  const handleEditSave = async (payload) => {
+    try {
+      setLoading(true);
+      const updated = await updateUser(editingRow.id, payload);
+      setRows((prev) =>
+        prev.map((r) =>
+          r.id === editingRow.id ? { ...r, ...payload, id: r.id } : r,
+        ),
+      );
+    } catch (e) {
+      console.error("Failed to update user:", e);
+    } finally {
+      setLoading(false);
+      setIsEditOpen(false);
+      setEditingRow(null);
+    }
+  };
+
+  const handleEditClose = () => {
+    setIsEditOpen(false);
+    setEditingRow(null);
+  };
+
   const filteredRows = Array.isArray(rows)
     ? rows.filter((row) => {
         const nameMatch = searchQuery
@@ -325,6 +434,7 @@ const EnhancedTable = forwardRef(function EnhancedTable(
         return nameMatch && roleMatch && statusMatch;
       })
     : [];
+
   const emptyRows =
     rowsPerPage -
     Math.min(rowsPerPage, filteredRows.length - page * rowsPerPage);
@@ -342,10 +452,12 @@ const EnhancedTable = forwardRef(function EnhancedTable(
   }, [filteredRows.length, rowsPerPage]);
 
   const getNextUserId = () => {
-    return rows.reduce((max, row) => {
-      const id = typeof row.id === "number" ? row.id : Number(row.id);
-      return Number.isFinite(id) ? Math.max(max, id) : max;
-    }, 0) + 1;
+    return (
+      rows.reduce((max, row) => {
+        const id = typeof row.id === "number" ? row.id : Number(row.id);
+        return Number.isFinite(id) ? Math.max(max, id) : max;
+      }, 0) + 1
+    );
   };
 
   useImperativeHandle(ref, () => ({
@@ -384,9 +496,12 @@ const EnhancedTable = forwardRef(function EnhancedTable(
   }
 
   return (
-    <RootDiv>
+    <RootDiv style={{ userSelect: "none" }}>
       <StyledPaper>
-        <EnhancedTableToolbar numSelected={selected.length} />
+        <EnhancedTableToolbar
+          numSelected={selected.length}
+          onDelete={handleDeleteSelected}
+        />
         <TableContainer>
           <StyledTable
             aria-labelledby="tableTitle"
@@ -408,7 +523,6 @@ const EnhancedTable = forwardRef(function EnhancedTable(
                   const labelId = `enhanced-table-checkbox-${index}`;
                   const rowKey =
                     row.id !== undefined ? `${row.id}-${index}` : index;
-
                   return (
                     <TableRow
                       hover
@@ -435,6 +549,36 @@ const EnhancedTable = forwardRef(function EnhancedTable(
                       <TableCell align="left">{row.email}</TableCell>
                       <TableCell align="left">{row.role}</TableCell>
                       <TableCell align="left">{row.status}</TableCell>
+                      <TableCell align="left">
+                        <Tooltip title="edit">
+                          <span
+                            onClick={(event) => event.stopPropagation()}
+                            onMouseDown={(event) => event.stopPropagation()}>
+                            <IconButton
+                              color="primary"
+                              aria-label="edit"
+                              onClick={(event) => handleEditRow(event, row.id)}>
+                              <EditOutlinedIcon />
+                            </IconButton>
+                          </span>
+                        </Tooltip>
+                      </TableCell>
+                      <TableCell align="left">
+                        <Tooltip title="Delete">
+                          <span
+                            onClick={(event) => event.stopPropagation()}
+                            onMouseDown={(event) => event.stopPropagation()}>
+                            <IconButton
+                              size="small"
+                              color="error"
+                              onClick={(event) =>
+                                handleDeleteRow(event, row.id)
+                              }>
+                              <DeleteIcon fontSize="small" />
+                            </IconButton>
+                          </span>
+                        </Tooltip>
+                      </TableCell>
                     </TableRow>
                   );
                 })}
@@ -450,7 +594,6 @@ const EnhancedTable = forwardRef(function EnhancedTable(
           rowsPerPageOptions={[
             5,
             10,
-            { label: `${filteredRows.length}`, value: filteredRows.length },
           ]}
           component="div"
           count={filteredRows.length}
@@ -464,6 +607,31 @@ const EnhancedTable = forwardRef(function EnhancedTable(
         control={<Switch checked={dense} onChange={handleChangeDense} />}
         label="Dense padding"
       />
+
+      {isEditOpen && (
+        <UserFormDialog
+          open={isEditOpen}
+          onClose={handleEditClose}
+          onSave={handleEditSave}
+          initialValues={editingRow}
+        />
+      )}
+
+      {/* Tək sətir silmək üçün təsdiq dialoqu */}
+      <Dialog open={confirmOpen} onClose={() => setConfirmOpen(false)}>
+        <DialogTitle>Are you sure you want to delete the user?</DialogTitle>
+        <DialogContent>This operation cannot be reversed.</DialogContent>
+        <DialogActions>
+          <Button onClick={() => setConfirmOpen(false)}>Cancel</Button>
+          <Button
+            onClick={confirmDelete}
+            color="error"
+            variant="contained"
+            autoFocus>
+            Delete
+          </Button>
+        </DialogActions>
+      </Dialog>
     </RootDiv>
   );
 });

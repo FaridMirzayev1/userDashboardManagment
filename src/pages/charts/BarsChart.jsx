@@ -1,30 +1,50 @@
 import Box from "@mui/material/Box";
 import { BarChart } from "@mui/x-charts/BarChart";
+import userData from "../../../users.json";
+
+const roles = ["Admin", "Manager", "User"];
+
+const activeData = [];
+const inactiveData = [];
+
+roles.forEach((role) => {
+  activeData.push(
+    userData.users.filter(
+      (user) => user.role === role && user.status === "Active"
+    ).length
+  );
+
+  inactiveData.push(
+    userData.users.filter(
+      (user) => user.role === role && user.status === "Inactive"
+    ).length
+  );
+});
+
+const series = [
+  {
+    label: "Active",
+    data: activeData,
+  },
+  {
+    label: "Inactive",
+    data: inactiveData,
+  },
+];
 
 export default function BarAnimation() {
   return (
     <Box sx={{ width: "100%" }}>
       <BarChart
         height={300}
-        series={series.slice(0, 2).map((s) => ({ ...s }))}
-        margin={{ left: 0 }}
+        xAxis={[
+          {
+            scaleType: "band",
+            data: roles,
+          },
+        ]}
+        series={series}
       />
     </Box>
   );
 }
-
-const highlightScope = {
-  highlight: "series",
-  fade: "global",
-};
-
-const series = [
-  {
-    label: "Active",
-    data: [2423, 2210, 764],
-  },
-  {
-    label: "Inactive",
-    data: [2362, 2254, 1962],
-  },
-].map((s) => ({ ...s, highlightScope }));

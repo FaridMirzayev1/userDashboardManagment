@@ -12,6 +12,7 @@ import UserFormDialog from "../components/users/UserFormDialog";
 import { createUser } from "../api/userApi";
 import { createContext, useState, useRef } from "react";
 import { Height } from "@mui/icons-material";
+import { none } from "list";
 
 const BootstrapInput = styled(InputBase)(({ theme }) => ({
   "label + &": {
@@ -99,11 +100,13 @@ function UserPage() {
     <div>
       <div
         style={{
+          userSelect:"none",
           display: "flex",
           alignItems: "flex-end",
           backgroundColor: "#a6d4fa",
-          width: "76.5%",
+          width: "100%",
           borderRadius: "8px",
+          
         }}>
         <FormControl sx={{ alignItems: "center", margin: 1, minWidth: 200 }}>
           <InputLabel htmlFor="demo-customized-textbox">Search</InputLabel>
@@ -129,11 +132,9 @@ function UserPage() {
           </Select>
         </FormControl>
         <FormControl sx={{ margin: 1, minWidth: 150 }}>
-          <InputLabel id="demo-customized-select-label">
-            Status
-          </InputLabel>
+          <InputLabel id="demo-customized-select-label">Status</InputLabel>
           <Select
-          labelId="demo-customized-select-label"
+            labelId="demo-customized-select-label"
             id="demo-customized-select"
             value={statusFilter}
             onChange={handleStatusChange}
@@ -145,19 +146,18 @@ function UserPage() {
             <MenuItem value="Inactive">Inactive</MenuItem>
           </Select>
         </FormControl>
-        <Button
-          variant="outlined"
-          color="primary"
-          disableElevation
-          sx={{ margin: 1, width: 180, height: 44 }}
-          onClick={() => tableRef.current?.deleteSelected()}>
-          Delete selection
-        </Button>
+
         <Button
           variant="contained"
           color="primary"
           disableElevation
-          sx={{ margin: 1, width: 150, height: 44 }}
+          sx={{
+            margin: 1,
+            marginLeft: 58,
+            width: 150,
+            height: 44,
+            display: "flex",
+          }}
           onClick={openAdd}>
           Add User
         </Button>
@@ -170,7 +170,11 @@ function UserPage() {
           filterStatus={statusFilter}
         />
       </div>
-      <UserFormDialog open={isAddOpen} onClose={closeAdd} onSave={handleAddSave} />
+      <UserFormDialog
+        open={isAddOpen}
+        onClose={closeAdd}
+        onSave={handleAddSave}
+      />
     </div>
   );
 }

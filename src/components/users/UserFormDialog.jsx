@@ -6,7 +6,11 @@ import DialogActions from "@mui/material/DialogActions";
 import TextField from "@mui/material/TextField";
 import Button from "@mui/material/Button";
 import MenuItem from "@mui/material/MenuItem";
-
+import isEditOpen from "./UserTable";
+import handleEditClose from "./UserTable";
+import handleEditSave from "./UserTable";
+import editingRow from "./UserTable";
+import addUser from "./UserTable"
 export default function UserFormDialog({ open, onClose, onSave }) {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -35,7 +39,7 @@ export default function UserFormDialog({ open, onClose, onSave }) {
 
   return (
     <Dialog open={open} onClose={onClose} fullWidth maxWidth="sm">
-      <DialogTitle>Add User</DialogTitle>
+      <DialogTitle>{isEditOpen  ? "Add User" : "Edit User"}</DialogTitle>
       <form onSubmit={handleSubmit}>
         <DialogContent>
           <TextField

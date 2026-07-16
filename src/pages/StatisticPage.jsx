@@ -11,6 +11,7 @@ export default function StatisticPage() {
         display: "flex",
         flexDirection: "column",
         gap: 3,
+        userSelect:"none",
       }}>
       <Box>
         <Typography variant="h4" fontWeight={700} gutterBottom>

@@ -1,35 +1,39 @@
+import usersData from "../../../users.json";
+
+let adminCount = 0;
+let managerCount = 0;
+let userCount = 0;
+
+  for (let i = 0; i < usersData.users.length; i++) {
+    const currentUser = usersData.users[i];
+
+  if (currentUser.role === "Admin") {
+    adminCount += 1;
+  } else if (currentUser.role === "Manager") {
+    managerCount += 1;
+  } else if (currentUser.role === "User") {
+    userCount += 1;
+  }
+}
+
 export const UserRole = [
   {
-    label: 'Admin',
-    value: 72.72,
+    label: "Admin",
+    value: adminCount,
   },
   {
-    label: 'Manager',
-    value: 16.38,
+    label: "Manager",
+    value: managerCount,
   },
   {
-    label: 'User',
-    value: 3.83,
-  },
-  
-];
-
-export const platforms = [
-  {
-    label: 'Desktop',
-    value: 40.88,
+    label: "User",
+    value: userCount,
   },
 ];
+export const values = [{
+  admin: adminCount,
+  manager: managerCount,
+  user:userCount
 
-const normalize = (v, v2) => Number.parseFloat(((v * v2) / 100).toFixed(2));
-
-export const Role = [
-  
-  ...UserRole.map((v) => ({
-    ...v,
-    label: v.label === 'Other' ? 'Other (Desktop)' : v.label,
-    value: normalize(v.value, platforms[0].value),
-  })),
-];
-
+}]
 export const valueFormatter = (item) => `${item.value}%`;
