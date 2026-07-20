@@ -1,9 +1,16 @@
+import { useState, useEffect } from "react";
 import { Box, Paper, Stack, Typography } from "@mui/material";
 import { PieChart } from "@mui/x-charts/PieChart";
-import { UserRole } from "./charts/webUsageStats";
+import { getUserRoleStats } from "./charts/webUsageStats";
 import BarsChart from "./charts/BarsChart";
 
 export default function StatisticPage() {
+  const [userRole, setUserRole] = useState([]);
+
+  useEffect(() => {
+    getUserRoleStats().then((data) => setUserRole(data.UserRole));
+  }, []);
+
   return (
     <Box
       sx={{
@@ -11,7 +18,7 @@ export default function StatisticPage() {
         display: "flex",
         flexDirection: "column",
         gap: 3,
-        userSelect:"none",
+        userSelect: "none",
       }}>
       <Box>
         <Typography variant="h4" fontWeight={700} gutterBottom>
@@ -40,7 +47,7 @@ export default function StatisticPage() {
             <PieChart
               series={[
                 {
-                  data: UserRole,
+                  data: userRole,
                   highlightScope: { fade: "global", highlight: "item" },
                   faded: {
                     innerRadius: 30,

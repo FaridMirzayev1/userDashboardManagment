@@ -617,7 +617,7 @@ const EnhancedTable = forwardRef(function EnhancedTable(
         />
       )}
 
-      {/* Tək sətir silmək üçün təsdiq dialoqu */}
+      {}
       <Dialog open={confirmOpen} onClose={() => setConfirmOpen(false)}>
         <DialogTitle>Are you sure you want to delete the user?</DialogTitle>
         <DialogContent>This operation cannot be reversed.</DialogContent>
